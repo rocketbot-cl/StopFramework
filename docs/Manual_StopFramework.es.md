@@ -1,3 +1,7 @@
+
+
+
+
 # Rocketbot Stop Framework
   
 Módulo para Rocketbot Stop Framework  
@@ -20,8 +24,9 @@ Inicie sesión en NOC utilizando unda de las opciones, API Key, archivo noc.ini 
 |Parámetros|Descripción|ejemplo|
 | --- | --- | --- |
 |URL Servidor|URL del servidor a donde se conecta|https://roc.myrb.io/|
-|Seleccione un metodo para conectarse al Orquestador|Opciones para iniciar sesión en R.O.C, se puede usar las credenciales del usuario, API Key o seleccionando archivo noc.ini|API Key|
+|Seleccione un metodo para conectarse al Orquestador|Opciones para iniciar sesión en R.O.C, se puede usar las credenciales del usuario, API Key o seleccionando archivo noc.ini||
 |Asignar resultado a Variable|Variable donde se almacenara el estado de la conexion, devuelve True si es exitosa o False en el caso contrario|Variable|
+|Timeout opcional (segundos)|Timeout opcional para cada solicitud en segundos. Vacio usa los valores predeterminados.|segundos|
 
 ### ¿Debe detenerse?
   
@@ -31,3 +36,4 @@ Verifica si el framework debe detenerse
 |ID del proceso a revisar|Variable donde debe ingresarse el id del proceso a revisar si debe detenerse o no|J1H8K5DQ4XEW3M9R|
 |Instancia del proceso|Variable donde debe ingresarse la instancia del proceso|a2f64d5d9988c|
 |Asignar resultado a Variable|Variable donde se almacenara True o False dependiendo de si debe detenerse o no|Variable|
+|Timeout opcional (segundos)|Timeout opcional para cada solicitud en segundos. Vacio usa los valores predeterminados.|segundos|

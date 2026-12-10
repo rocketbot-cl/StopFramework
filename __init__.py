@@ -5,7 +5,32 @@ import configparser
 import json
 import platform
 import requests
+
+def request(method, url, timeout=None, **kwargs):
+    DEFAULT_CONNECT_TIMEOUT = 30
+    DEFAULT_READ_TIMEOUT = 300
+    GET_READ_TIMEOUT = 60
+    if timeout is None:
+        timeout = GetParams("timeout_opcional")
+    if timeout in (None, ""):
+        timeout = (DEFAULT_CONNECT_TIMEOUT,
+                   GET_READ_TIMEOUT if method.upper() == "GET" else DEFAULT_READ_TIMEOUT)
+    elif isinstance(timeout, str):
+        timeout = float(timeout)
+    if isinstance(timeout, (int, float)):
+        timeout = (timeout, timeout)
+
+    try:
+        return requests.request(method, url, timeout=timeout, **kwargs)
+    except requests.exceptions.ConnectTimeout:
+        raise Exception(f"Could not connect within {timeout[0]:g} seconds.")
+    except requests.exceptions.ReadTimeout:
+        raise Exception(f"Server did not respond within {timeout[1]:g} seconds.")
+    except requests.exceptions.ConnectionError as error:
+        raise Exception(f"Connection error: {error}")
+    
 import os
+import sys
 import traceback
 
 base_path = tmp_global_obj["basepath"]
@@ -35,12 +60,13 @@ try:
 
         if password and username:
             try:
-                orchestrator_service = OrchestatorCommon(server=server_, user=username, password=password, ini_path=path, apikey=api_key)
+                orchestrator_service = OrchestatorCommon(server=server_, user=username, password=password, ini_path=path, apikey=api_key,
+                                                         timeout_opcional=GetParams("timeout_opcional"))
                 if server_ is None:
                         server_ = orchestrator_service.server
                 token = orchestrator_service.get_authorization_token()
                 headers = {'content-type': 'application/x-www-form-urlencoded','Authorization': 'Bearer {token}'.format(token=token)}
-                res = requests.post(server_ + '/api/assets/list',
+                res = request('POST', server_ + '/api/assets/list',
                                     headers=headers)
                 configFormObject = ConfigObject(token, orchestrator_service.server, orchestrator_service.user, orchestrator_service.password, api_key, None)
                 conx = True
@@ -55,12 +81,13 @@ try:
 
         elif api_key:
                         
-            orchestrator_service = OrchestatorCommon(server=server_, user=username, password=password, ini_path=path, apikey=api_key)
+            orchestrator_service = OrchestatorCommon(server=server_, user=username, password=password, ini_path=path, apikey=api_key,
+                                                     timeout_opcional=GetParams("timeout_opcional"))
             if server_ is None:
                 server_ = orchestrator_service.server
             token = orchestrator_service.get_authorization_token()
             headers = {'content-type': 'application/x-www-form-urlencoded','Authorization': 'Bearer {token}'.format(token=token)}
-            res = requests.post(server_ + '/api/assets/list',
+            res = request('POST', server_ + '/api/assets/list',
                                 headers=headers)
             configFormObject = ConfigObject(token, orchestrator_service.server, orchestrator_service.user, orchestrator_service.password, api_key, None)
             print(res.status_code)
@@ -75,12 +102,13 @@ try:
 
         elif path:
             try:
-                orchestrator_service = OrchestatorCommon(server=server_, user=username, password=password, ini_path=path, apikey=api_key)
+                orchestrator_service = OrchestatorCommon(server=server_, user=username, password=password, ini_path=path, apikey=api_key,
+                                                         timeout_opcional=GetParams("timeout_opcional"))
                 if server_ is None:
                     server_ = orchestrator_service.server
                 token = orchestrator_service.get_authorization_token()
                 headers = {'content-type': 'application/x-www-form-urlencoded','Authorization': 'Bearer {token}'.format(token=token)}
-                res = requests.post(server_ + '/api/assets/list',
+                res = request('POST', server_ + '/api/assets/list',
                                     headers=headers)
                 configFormObject = ConfigObject(token, orchestrator_service.server, orchestrator_service.user, orchestrator_service.password, api_key, None)
                 conx = True
@@ -107,7 +135,7 @@ try:
             "instance": process_instance,
             "process": process_id
         }
-        res = requests.post(configFormObject.server_ + '/api/robots/getFrameworkStatus', data=data, headers=headers)
+        res = request('POST', configFormObject.server_ + '/api/robots/getFrameworkStatus', data=data, headers=headers)
         
         try:
             result = res.json()

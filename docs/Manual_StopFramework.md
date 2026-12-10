@@ -1,3 +1,7 @@
+
+
+
+
 # Rocketbot Stop Framework
   
 Module for Rocketbot Stop Framework  
@@ -20,8 +24,9 @@ Login to NOC using one of the options, API Key, noc.ini file, or credentials.
 |Parameters|Description|example|
 | --- | --- | --- |
 |URL Server|Server URL|https://roc.myrb.io/|
-|Select a method to connect to the Orchestrator|Options to login to R.O.C, you can use user credentials, API Key or by selecting noc.ini file|API Key|
+|Select a method to connect to the Orchestrator|Options to login to R.O.C, you can use user credentials, API Key or by selecting noc.ini file||
 |Assign result to a Variable|Variable where the state of the connection will be stored, returns True if it is successful or False otherwise|Variable|
+|Optional timeout (seconds)|Optional timeout for each request. Leave blank to use the default values.|seconds|
 
 ### Should Stop?
   
@@ -31,3 +36,4 @@ Check if the framework should stop
 |ID of the process to check|Variable where the id of the process to be checked if it should stop or not must be entered|J1H8K5DQ4XEW3M9R|
 |Process instance|Variable where the process instance must be entered|a2f64d5d9988c|
 |Assign result to a Variable|Variable where True or False will be stored depending on whether it should stop or not|Variable|
+|Optional timeout (seconds)|Optional timeout for each request. Leave blank to use the default values.|seconds|

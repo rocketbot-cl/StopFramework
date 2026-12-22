@@ -3,6 +3,7 @@ __author__ = 'Rocketbot'
 
 import configparser
 import json
+import math
 import platform
 import requests
 
@@ -15,10 +16,17 @@ def request(method, url, timeout=None, **kwargs):
     if timeout in (None, ""):
         timeout = (DEFAULT_CONNECT_TIMEOUT,
                    GET_READ_TIMEOUT if method.upper() == "GET" else DEFAULT_READ_TIMEOUT)
-    elif isinstance(timeout, str):
-        timeout = float(timeout)
-    if isinstance(timeout, (int, float)):
-        timeout = (timeout, timeout)
+    else:
+        message = "El timeout debe ser un número finito mayor que 0 segundos."
+        try:
+            values = timeout if isinstance(timeout, (tuple, list)) else (timeout, timeout)
+            if len(values) != 2:
+                raise ValueError
+            timeout = tuple(float(value) for value in values)
+        except (TypeError, ValueError, OverflowError):
+            raise ValueError(message)
+        if not all(math.isfinite(value) and value > 0 for value in timeout):
+            raise ValueError(message)
 
     try:
         return requests.request(method, url, timeout=timeout, **kwargs)
@@ -72,12 +80,9 @@ try:
                 conx = True
                 SetVar(var_, conx) #type: ignore
 
-            except:
+            except Exception:
                 SetVar(var_, False) #type: ignore
-                if res.status_code != 200:
-                    exc = res.json()['message'] if res.json()['message'] else "Password o E-mail incorrectos"
-                    raise Exception(exc)
-                raise Exception("Password o E-mail incorrectos")
+                raise
 
         elif api_key:
                         
@@ -113,12 +118,9 @@ try:
                 configFormObject = ConfigObject(token, orchestrator_service.server, orchestrator_service.user, orchestrator_service.password, api_key, None)
                 conx = True
                 SetVar(var_, conx)
-            except:
-                if res.status_code != 200:
-                    SetVar(var_, False) #type: ignore
-                    exc = res.json()['message'] if res.json()['message'] else "Password o E-mail incorrectos"
-                    raise Exception(exc)
-                raise Exception("Password o E-mail incorrectos")
+            except Exception:
+                SetVar(var_, False) #type: ignore
+                raise
 
     if module == "ShouldStop":
         var_ = GetParams('var_')
